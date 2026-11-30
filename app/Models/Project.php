@@ -48,4 +48,9 @@ class Project extends Model
     public function reviews(): HasMany{
         return $this->hasMany(ProjectReview::class);
     }
+    
+    public function videoLinks(): HasMany
+    {
+        return $this->hasMany(VideoLink::class);
+    }
 }
