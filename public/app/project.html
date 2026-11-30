@@ -45,6 +45,23 @@
       </div></div></div>
     </div>
 
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5">Link video</h2>
+        <div id="vid-alert" class="alert alert-danger d-none"></div>
+        <form id="vid-form" class="row g-2 mb-3 d-none">
+          <div class="col-md-4"><input class="form-control" id="v-title" maxlength="150" placeholder="Judul, misalnya Draft 1" required aria-label="Judul"></div>
+          <div class="col-md-6"><input type="url" class="form-control" id="v-url" maxlength="500" placeholder="Link YouTube atau Google Drive" required aria-label="Link video"></div>
+          <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Tambah</button></div>
+        </form>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Versi</th><th>Judul</th><th>Ditambahkan oleh</th><th>Tanggal</th><th></th></tr></thead>
+          <tbody id="vid-rows"></tbody>
+        </table>
+        <p id="vid-empty" class="text-muted small mb-0 d-none">Belum ada link video.</p>
+      </div>
+    </div>
+
     <div class="d-flex justify-content-between align-items-center mb-2">
       <h2 class="h5 mb-0">Aktivitas</h2>
       <div class="d-flex gap-2">
@@ -215,6 +232,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/app/api.js"></script>
   <script src="/app/layout.js"></script>
+  <script src="/app/videos.js"></script>
   <script src="/app/project.js"></script>
 </body>
 </html>

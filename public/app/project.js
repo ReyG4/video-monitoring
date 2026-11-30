@@ -77,6 +77,7 @@ async function load() {
     renderBudget();
     renderRows();
     renderWorkflow();
+    await loadVideos();
   } catch (error) {
     showAlert(error.message);
   }
