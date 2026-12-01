@@ -1,6 +1,6 @@
 function requireLogin() {
   if (!getToken()) {
-    window.location.href = '/app/login.html';
+    window.location.href = '/login';
     return false;
   }
   return true;
@@ -45,7 +45,7 @@ async function logout() {
     // abaikan, sesi tetap dibersihkan di bawah
   }
   sessionStorage.clear();
-  window.location.href = '/app/login.html';
+  window.location.href = '/login';
 }
 
 function renderSidebar(active) {
@@ -53,9 +53,9 @@ function renderSidebar(active) {
   const viewers = ['project_manager', 'tester'];
 
   const items = [
-    { key: 'dashboard', label: 'Dashboard', href: '/app/dashboard.html', roles: viewers },
-    { key: 'projects', label: 'Proyek', href: '/app/projects.html', roles: viewers },
-    { key: 'users', label: 'Pengguna', href: '/app/users.html', roles: ['operator'] },
+    { key: 'dashboard', label: 'Dashboard', href: '/dashboard', roles: viewers },
+    { key: 'projects', label: 'Proyek', href: '/projects', roles: viewers },
+    { key: 'users', label: 'Pengguna', href: '/users', roles: ['operator'] },
   ].filter((item) => item.roles.includes(user.role));
 
   document.getElementById('sidebar').replaceChildren(

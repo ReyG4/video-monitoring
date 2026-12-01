@@ -24,7 +24,7 @@ async function api(path, options = {}) {
 
   if (response.status === 401 && path !== '/login') {
     sessionStorage.clear();
-    window.location.href = '/app/login.html';
+    window.location.href = '/login';
     throw new Error('Sesi berakhir, silakan login lagi.');
   }
 

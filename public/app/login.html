@@ -97,7 +97,7 @@
 
         sessionStorage.setItem('token', result.token);
         sessionStorage.setItem('user', JSON.stringify(result.user));
-        window.location.href = result.user.role === 'operator' ? '/app/users.html' : '/app/dashboard.html';
+        window.location.href = result.user.role === 'operator' ? '/users' : '/dashboard';
       } catch (error) {
         if (error.status === 429) {
           showError('Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.');

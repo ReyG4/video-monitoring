@@ -546,7 +546,7 @@ async function deleteProject() {
 
   try {
     await api('/projects/' + projectId, { method: 'DELETE' });
-    window.location.href = '/app/projects.html';
+    window.location.href = '/projects';
   } catch (error) {
     showAlert(formatError(error));
   }

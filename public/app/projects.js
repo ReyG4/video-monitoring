@@ -9,7 +9,7 @@ const STATUS = {
 let projects = [];
 
 function openProject(project) {
-  window.location.href = '/app/project.html?id=' + project.id;
+  window.location.href = '/project?id=' + project.id;
 }
 
 function card(project) {

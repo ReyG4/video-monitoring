@@ -11,7 +11,7 @@ function projectRow(project) {
 
   return el('div', { class: 'mb-3' },
     el('div', { class: 'd-flex justify-content-between align-items-center mb-1' },
-      el('a', { class: 'text-decoration-none fw-semibold', href: '/app/project.html?id=' + project.id }, project.name),
+      el('a', { class: 'text-decoration-none fw-semibold', href: '/project?id=' + project.id }, project.name),
       el('span', { class: 'badge rounded-pill ' + (STATUS[project.status] || 'bg-secondary-subtle') }, project.status_label)
     ),
     el('div', { class: 'd-flex align-items-center gap-2' },
@@ -24,7 +24,7 @@ function projectRow(project) {
 
 function overdueRow(task) {
   return el('div', { class: 'border-bottom py-2' },
-    el('a', { class: 'text-decoration-none fw-semibold', href: '/app/project.html?id=' + task.project_id }, task.name),
+    el('a', { class: 'text-decoration-none fw-semibold', href: '/project?id=' + task.project_id }, task.name),
     el('div', { class: 'small text-muted' }, task.project_name + (task.pic_name ? ' · ' + task.pic_name : '')),
     el('div', { class: 'small text-danger' }, task.days_late + ' hari terlambat (deadline ' + formatDate(task.target_end) + ')')
   );
