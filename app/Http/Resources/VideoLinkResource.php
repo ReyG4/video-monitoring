@@ -8,8 +8,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class VideoLinkResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
-     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -18,6 +16,8 @@ class VideoLinkResource extends JsonResource
             'id' => $this->id,
             'project_id' => $this->project_id,
             'title' => $this->title,
+            'platform' => $this->platform->value,
+            'platform_label' => $this->platform->label(),
             'url' => $this->url,
             'version' => $this->version,
             'created_by' => $this->creator?->name,

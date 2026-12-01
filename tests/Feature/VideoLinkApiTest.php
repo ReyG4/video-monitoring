@@ -21,6 +21,7 @@ class VideoLinkApiTest extends TestCase
     {
         return array_merge([
             'title' => 'Draft 1',
+            'platform' => 'youtube',
             'url' => 'https://youtu.be/abc123',
         ], $override);
     }
@@ -29,6 +30,7 @@ class VideoLinkApiTest extends TestCase
     {
         $link = new VideoLink([
             'title' => "Draft {$version}",
+            'platform' => 'youtube',
             'url' => 'https://youtu.be/abc123',
             'version' => $version,
         ]);
@@ -47,7 +49,9 @@ class VideoLinkApiTest extends TestCase
 
         $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink())
             ->assertCreated()
-            ->assertJsonPath('data.version', 1);
+            ->assertJsonPath('data.version', 1)
+            ->assertJsonPath('data.platform', 'youtube')
+            ->assertJsonPath('data.platform_label', 'YouTube');
 
         $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink(['title' => 'Draft 2']))
             ->assertCreated()
@@ -60,20 +64,77 @@ class VideoLinkApiTest extends TestCase
         ]);
     }
 
-    public function test_url_di_luar_youtube_dan_drive_ditolak(): void
+    public function test_url_yang_tidak_cocok_dengan_platform_ditolak(): void
     {
         $pm = $this->makeUser(Role::ProjectManager);
         $project = $this->makeProject($pm);
         Sanctum::actingAs($pm);
 
-        foreach (['https://contoh.com/video', 'http://youtu.be/abc123'] as $url) {
+        foreach (['https://contoh.com/video', 'http://youtu.be/abc123', 'https://youtube.com.palsu.com/x'] as $url) {
             $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink(['url' => $url]))
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors('url');
         }
     }
 
-    public function test_judul_dan_url_wajib_diisi(): void
+    public function test_platform_lain_diterima_kalau_domainnya_cocok(): void
+    {
+        $pm = $this->makeUser(Role::ProjectManager);
+        $project = $this->makeProject($pm);
+        Sanctum::actingAs($pm);
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink([
+            'platform' => 'instagram',
+            'url' => 'https://www.instagram.com/reel/abc123/',
+        ]))->assertCreated()->assertJsonPath('data.platform_label', 'Instagram');
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink([
+            'platform' => 'drive',
+            'url' => 'https://drive.google.com/file/d/abc123/view',
+        ]))->assertCreated();
+    }
+
+    public function test_link_instagram_ditolak_kalau_platform_dipilih_youtube(): void
+    {
+        $pm = $this->makeUser(Role::ProjectManager);
+        $project = $this->makeProject($pm);
+        Sanctum::actingAs($pm);
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink([
+            'platform' => 'youtube',
+            'url' => 'https://www.instagram.com/reel/abc123/',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('url');
+    }
+
+    public function test_platform_lainnya_menerima_domain_apa_saja_asal_https(): void
+    {
+        $pm = $this->makeUser(Role::ProjectManager);
+        $project = $this->makeProject($pm);
+        Sanctum::actingAs($pm);
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink([
+            'platform' => 'lainnya',
+            'url' => 'https://vimeo.com/12345',
+        ]))->assertCreated();
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink([
+            'platform' => 'lainnya',
+            'url' => 'http://vimeo.com/12345',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('url');
+    }
+
+    public function test_platform_tidak_dikenal_ditolak(): void
+    {
+        $pm = $this->makeUser(Role::ProjectManager);
+        $project = $this->makeProject($pm);
+        Sanctum::actingAs($pm);
+
+        $this->postJson("/api/projects/{$project->id}/video-links", $this->validLink(['platform' => 'friendster']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('platform');
+    }
+
+    public function test_judul_platform_dan_url_wajib_diisi(): void
     {
         $pm = $this->makeUser(Role::ProjectManager);
         $project = $this->makeProject($pm);
@@ -81,7 +142,7 @@ class VideoLinkApiTest extends TestCase
 
         $this->postJson("/api/projects/{$project->id}/video-links", [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['title', 'url']);
+            ->assertJsonValidationErrors(['title', 'platform', 'url']);
     }
 
     public function test_pm_lain_tidak_bisa_menambah_link(): void

@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\VideoPlatform;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreVideoLinkRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Hak akses dicek di controller lewat Gate, jadi di sini selalu true.
      */
     public function authorize(): bool
     {
@@ -16,17 +18,25 @@ class StoreVideoLinkRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
             'title' => ['required', 'string', 'max:150'],
+            'platform' => ['required', Rule::enum(VideoPlatform::class)],
             'url' => [
-                'required', 'string', 'max:500',
-                'regex:/^https:\/\/(www\.)?(youtube\.com|youtu\.be|drive\.google\.com)\//i',
+                'required',
+                'string',
+                'max:500',
+                'url',
+                function (string $attribute, mixed $value, Closure $fail) {
+                    $platform = VideoPlatform::tryFrom((string) $this->input('platform'));
+
+                    if ($platform !== null && ! $platform->matches((string) $value)) {
+                        $fail('Link harus diawali https:// dan sesuai dengan platform '.$platform->label().'.');
+                    }
+                },
             ],
         ];
     }

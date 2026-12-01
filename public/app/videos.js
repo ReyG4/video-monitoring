@@ -7,6 +7,7 @@ async function loadVideos() {
     const rows = result.data.map((video) => el('tr', {},
       el('td', {}, 'v' + video.version),
       el('td', {}, video.title),
+      el('td', {}, el('span', { class: 'badge text-bg-secondary' }, video.platform_label)),
       el('td', {}, video.created_by || '-'),
       el('td', {}, formatDate(video.created_at.slice(0, 10))),
       el('td', { class: 'text-end' },
@@ -42,6 +43,7 @@ async function saveVideo(event) {
       method: 'POST',
       body: {
         title: document.getElementById('v-title').value,
+        platform: document.getElementById('v-platform').value,
         url: document.getElementById('v-url').value,
       },
     });
